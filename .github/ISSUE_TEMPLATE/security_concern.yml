@@ -1,0 +1,48 @@
+name: Security or privacy hardening idea
+description: Non-sensitive suggestions to strengthen safety, security or privacy.
+title: "security: "
+labels: ["security"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## ⚠️ Do not post exploitable vulnerabilities here
+
+        Issues are **public**. If you found something that could cause unintended data loss,
+        bypass the safety engine, leak data off the machine or be exploited in any way,
+        report it **privately** at
+        https://github.com/P-Revanth/mac-storage-agent/security/advisories/new
+
+        Use this form only for general hardening ideas, defense-in-depth suggestions,
+        or questions about the safety and privacy model.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: This report contains no exploitable vulnerability details.
+          required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Filesystem safety (paths, symlinks, protected locations)
+        - Cleanup and recovery
+        - Privacy and data handling
+        - Dependencies and supply chain
+        - Desktop app permissions (Tauri capabilities)
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: concern
+    attributes:
+      label: Concern
+      description: What could be stronger, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested improvement

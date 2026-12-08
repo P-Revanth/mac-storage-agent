@@ -1,0 +1,134 @@
+# Mac Storage Agent: protected and skipped paths.
+#
+# DRAFT schema v0 — not yet loaded by any code (loader arrives with milestone 2/5).
+# Keys may change.
+#
+# Semantics:
+# - [[protected]] paths are NEVER cleanable. The safety engine rejects any plan
+#   that contains a protected path or anything beneath it. This check is
+#   independent of classification. Protected locations may still be measured
+#   for size reporting, but never proposed for cleanup.
+# - [[protected_bundle]] entries protect every bundle directory with the given
+#   extension, wherever it is found.
+# - [[skip]] paths are not traversed at all, for correctness or performance.
+#
+# "~" expands to the current user's home directory at runtime. A "*" matches
+# exactly one path component.
+#
+# Protection is conservative by design: removing an entry requires an ADR.
+
+schema_version = 0
+
+# ---- macOS system (sealed system volume and core OS state) ----
+
+[[protected]]
+path = "/System"
+reason = "Sealed system volume; managed by macOS."
+
+[[protected]]
+path = "/usr"
+reason = "Operating system binaries and libraries, including /usr/local (where Intel Homebrew installs). Nothing here is cleaned; Homebrew's download cache lives elsewhere (`brew --cache`)."
+
+[[protected]]
+path = "/bin"
+reason = "Operating system binaries."
+
+[[protected]]
+path = "/sbin"
+reason = "Operating system binaries."
+
+[[protected]]
+path = "/private/var/db"
+reason = "System databases (including launch services, receipts and security state)."
+
+[[protected]]
+path = "/Library/Apple"
+reason = "Apple-managed system components."
+
+[[protected]]
+path = "/Applications"
+reason = "Installed applications. App removal is a separate, explicit flow, never generic cleanup."
+
+# ---- Credentials and secrets ----
+
+[[protected]]
+path = "~/Library/Keychains"
+reason = "Keychain databases (passwords, certificates, keys)."
+
+[[protected]]
+path = "~/.ssh"
+reason = "SSH keys and configuration."
+
+[[protected]]
+path = "~/.gnupg"
+reason = "GPG keys."
+
+# ---- User data managed by Apple apps or cloud sync ----
+
+[[protected]]
+path = "~/Library/Mobile Documents"
+reason = "iCloud Drive. Removing files here deletes them from iCloud on every device."
+
+[[protected]]
+path = "~/Library/Mail"
+reason = "Mail data."
+
+[[protected]]
+path = "~/Library/Messages"
+reason = "Messages history and attachments."
+
+[[protected]]
+path = "~/Pictures/Photos Library.photoslibrary"
+reason = "Photos library. Its internal structure must only be changed by Photos."
+
+# Any Photos library bundle, wherever it lives (bundle-extension match).
+[[protected_bundle]]
+extension = "photoslibrary"
+reason = "Photos libraries in any location (other folders, external disks)."
+
+# ---- Tool-managed stores (reclaimed only through the owning tool) ----
+
+[[protected]]
+path = "~/Library/Containers/com.docker.docker"
+reason = "Docker Desktop VM and virtual disk (Docker.raw). Docker storage is reclaimed only through the Docker CLI, never by touching these files."
+
+# ---- Backups ----
+
+[[protected]]
+path = "/Volumes/*/Backups.backupdb"
+reason = "Time Machine backups (HFS+ format)."
+
+[[protected]]
+path = "/Volumes/.timemachine"
+reason = "Mount point for Time Machine snapshots and APFS backup destinations. APFS backup volumes elsewhere are identified at runtime by volume role (planned)."
+
+# iOS/iPadOS device backups (~/Library/Application Support/MobileSync/Backup)
+# are deliberately NOT protected: they can be very large and users may
+# legitimately remove old ones. They are classified as risk "high" by
+# cleanup rules and are never auto-proposed.
+
+# ---- Skipped: not traversed ----
+
+[[skip]]
+path = "/System/Volumes/Data"
+reason = "Firmlinked mirror of the data volume; traversing it would double-count files."
+
+[[skip]]
+path = "/private/var/vm"
+reason = "Swap files and the sleep image; managed by the kernel."
+
+[[skip]]
+path = "/dev"
+reason = "Device files, not storage."
+
+[[skip]]
+path = "/Volumes"
+reason = "External and network volumes are excluded by default; they are scanned only when passed explicitly."
+
+[[skip]]
+path = "/.Spotlight-V100"
+reason = "Spotlight index; managed by macOS."
+
+[[skip]]
+path = "/.fseventsd"
+reason = "Filesystem event log; managed by macOS."

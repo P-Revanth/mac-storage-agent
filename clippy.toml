@@ -1,0 +1,11 @@
+# Workspace lint levels live in Cargo.toml [workspace.lints.clippy].
+# This file configures lint behaviour.
+
+# unwrap/expect are acceptable in tests, forbidden-by-warning elsewhere.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+
+# Keep functions focused (see CLAUDE.md coding standards).
+too-many-arguments-threshold = 6
+too-many-lines-threshold = 80

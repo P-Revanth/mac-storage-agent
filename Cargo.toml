@@ -1,0 +1,69 @@
+# Mac Storage Agent — Cargo workspace.
+#
+# Architecture rules (see CLAUDE.md and docs/architecture/crate-responsibilities.md):
+# - Every member inherits version, edition, license and lints from this file.
+# - Third-party dependencies are declared ONCE here under [workspace.dependencies]
+#   and referenced from members with `{ workspace = true }`.
+# - Only add a dependency here when a member actually uses it.
+# - The desktop app (apps/desktop) is intentionally NOT a member yet. It joins the
+#   workspace when its Tauri 2 scaffold exists and compiles (roadmap milestone 8).
+
+[workspace]
+resolver = "3"
+members = [
+    "apps/cli",
+    "crates/core",
+    "crates/scanner",
+    "crates/analyzers",
+    "crates/classifier",
+    "crates/recommendation",
+    "crates/safety",
+    "crates/cleanup",
+    "crates/database",
+    "crates/integrations",
+    "crates/api",
+    "tests",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+repository = "https://github.com/P-Revanth/mac-storage-agent"
+publish = false
+
+[workspace.dependencies]
+# Internal crates: listed here once some member depends on them. Allowed
+# dependency directions are enforced by tests/integration/architecture.rs.
+macagent-api = { path = "crates/api" }
+
+# Third-party crates currently in use.
+clap = { version = "4.6", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "ansi", "std"] }
+
+# Planned stack (added here only when first used by a member):
+# ratatui, tokio, rayon, walkdir, blake3, sqlx (sqlite), tempfile, tauri 2.
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+# Pedantic lint enabled individually; threshold in clippy.toml.
+too_many_lines = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

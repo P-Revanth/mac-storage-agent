@@ -1,0 +1,83 @@
+# Mac Storage Agent: cleanup rules.
+#
+# DRAFT schema v0 — not yet loaded by any code (loader arrives with milestone 2/5).
+# Keys may change.
+#
+# Rules feed the deterministic classifier. A rule describes what an item is and
+# how risky it is to remove; it never authorizes removal by itself. Every
+# matched item still goes through the safety engine and explicit user approval.
+#
+# Fields:
+#   id           Stable identifier, recorded as evidence with every recommendation.
+#   description  Human-readable explanation shown to the user.
+#   match        Path glob ("~" = home; "**" = any depth). For tool-managed
+#                storage, the tool reports the items and `match` is informational.
+#   category     Grouping for reports.
+#   risk         One of: safe | low | medium | high | protected (RiskLevel::as_str).
+#   regenerable  Whether the owning tool recreates the data automatically.
+#   method       "trash" = move to the Trash; "tool" = use the owning tool's own
+#                command through macagent-integrations (never direct file deletion).
+#   tool_command (required when method = "tool")  Program and arguments,
+#                executed directly (no shell) by macagent-integrations.
+#                Tool actions have no validation model yet (see
+#                docs/security/safety-model.md, "Tool-managed storage"); this
+#                field may change before any code executes it.
+#   min_inactive_days (optional)  Evidence threshold: last activity must be at
+#                least this many days ago. Staleness is evidence, never a decision.
+
+schema_version = 0
+
+[[rule]]
+id = "xcode-derived-data"
+description = "Xcode build intermediates and indexes. Xcode rebuilds them as needed; the next build will be slower."
+match = "~/Library/Developer/Xcode/DerivedData/*"
+category = "developer.xcode"
+risk = "low"
+regenerable = true
+method = "trash"
+
+[[rule]]
+id = "node-modules-stale"
+description = "Installed Node.js dependencies of a project that has not been modified recently. Restorable with npm/pnpm/yarn install, provided a lockfile exists."
+match = "**/node_modules"
+category = "developer.node"
+risk = "medium"
+regenerable = true
+method = "trash"
+min_inactive_days = 90
+
+# Tool-managed storage (Homebrew, Docker, npm): no rules yet.
+#
+# Earlier drafts proposed `brew cleanup --prune=all`,
+# `docker image prune --all --force` and `npm cache clean --force`. All three
+# were removed: each acts on a whole scope rather than on items the user can
+# review and approve one by one, and no validation model for tool actions
+# exists yet. Specifically:
+#   - `brew cleanup` also deletes old installed versions from the Cellar, not
+#     only the download cache;
+#   - `docker image prune --all` removes every image without a container in the
+#     active Docker context, including locally built images that may not be
+#     reproducible;
+#   - `npm cache clean --force` empties whichever cache the active npm
+#     configuration points to, which may not be the measured `~/.npm/_cacache`;
+#   - `--force` skips the tool's own confirmation.
+#
+# A rule with method = "tool" is added only after the safety model defines how
+# tool actions are validated. Such a rule must:
+#   - list exactly which resources would be affected (for example image IDs or
+#     cache files), never a whole scope such as "all unused images";
+#   - give an estimate of the reclaimable space, labelled as an estimate;
+#   - require explicit user approval of that exact list;
+#   - avoid broad destructive flags (`--all`, `--force`, `--prune=all`,
+#     `system prune`);
+#   - re-validate every target immediately before execution;
+#   - treat "unused" as evidence only, never as proof the user does not want it.
+
+[[rule]]
+id = "ios-device-backups"
+description = "iPhone/iPad backups created by Finder. May be the only copy of device data. Never auto-proposed."
+match = "~/Library/Application Support/MobileSync/Backup/*"
+category = "macos.backups"
+risk = "high"
+regenerable = false
+method = "trash"

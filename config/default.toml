@@ -1,0 +1,39 @@
+# Mac Storage Agent: default configuration.
+#
+# DRAFT schema v0 — not yet loaded by any code (loader arrives with milestone 2/5).
+# Keys may change.
+#
+# User overrides will live outside the repository (planned:
+# ~/Library/Application Support/MacStorageAgent/config.toml). Never put
+# machine-specific values in this file; `config/local.toml` is git-ignored.
+
+schema_version = 0
+
+[scan]
+# Roots scanned when `macagent scan` is given no paths. "~" expands to the
+# current user's home directory at runtime; it is never hardcoded.
+default_roots = ["~"]
+# Symlinks are reported as symlinks and never traversed.
+follow_symlinks = false
+# Stay on the filesystem (device) of each root; do not descend into other volumes.
+cross_filesystems = false
+# Hidden files and directories (dotfiles, ~/Library) are included in size
+# accounting. Protected paths are still never proposed for cleanup.
+include_hidden = true
+
+[database]
+# Local SQLite database. It stores metadata only, never file contents.
+path = "~/Library/Application Support/MacStorageAgent/macagent.db"
+
+[cleanup]
+# "trash" moves items to the user's Trash so they can be restored.
+mode = "trash"
+# Every cleanup plan must be explicitly approved by the user.
+require_confirmation = true
+# Permanent deletion is disabled until it is deliberately enabled and confirmed separately.
+permanent_delete_enabled = false
+
+[privacy]
+# Local-first: no telemetry and no network access by the engine.
+telemetry = false
+network = false

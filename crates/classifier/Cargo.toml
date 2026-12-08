@@ -1,0 +1,17 @@
+[package]
+name = "macagent-classifier"
+description = "Deterministic classification of analyzed storage items."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Workspace crates are added here only when first used. Allowed edges:
+# macagent-core
+# (enforced by tests/integration/architecture.rs)

@@ -1,0 +1,38 @@
+name: Feature request
+description: Suggest a new capability or an improvement.
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What storage problem are you trying to solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should Mac Storage Agent do?
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Primarily for
+      options:
+        - General Mac users
+        - Developers
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety considerations
+      description: Could this feature delete or modify data? How would a user recover from a mistake?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered

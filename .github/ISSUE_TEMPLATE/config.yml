@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability (private)
+    url: https://github.com/P-Revanth/mac-storage-agent/security/advisories/new
+    about: Report vulnerabilities privately. Never post exploitable details in a public issue.

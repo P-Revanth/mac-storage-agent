@@ -1,0 +1,6 @@
+# Pinned stable toolchain. Edition 2024 requires Rust >= 1.85.
+# Bump deliberately (one PR, with CHANGELOG entry) — CI uses this file.
+[toolchain]
+channel = "1.100.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

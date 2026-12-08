@@ -1,0 +1,15 @@
+[package]
+name = "macagent-core"
+description = "Shared domain types for Mac Storage Agent."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Root of the dependency graph: depends on no workspace crate.

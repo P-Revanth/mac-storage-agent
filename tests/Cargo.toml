@@ -1,0 +1,32 @@
+# Workspace-level test package.
+#
+# Holds tests that span crates or check repository-wide invariants. Per-crate
+# unit tests live next to the code they test (`#[cfg(test)] mod tests`).
+[package]
+name = "macagent-integration-tests"
+description = "Cross-crate integration, safety and performance tests for Mac Storage Agent."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+path = "support/lib.rs"
+test = false
+doctest = false
+
+[[test]]
+name = "integration"
+path = "integration/main.rs"
+
+[dev-dependencies]
+# Parses `cargo metadata` output in the architecture test.
+serde_json = { workspace = true }
+
+# Add `safety` and `performance` [[test]] targets when they contain tests;
+# see safety/README.md and performance/README.md.
+
+[lints]
+workspace = true

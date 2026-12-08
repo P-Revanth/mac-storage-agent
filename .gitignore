@@ -1,0 +1,69 @@
+# ---- Rust ----
+/target/
+**/target/
+**/*.rs.bk
+*.pdb
+
+# ---- Tauri ----
+apps/desktop/gen/
+apps/desktop/target/
+
+# ---- Node / frontend ----
+node_modules/
+**/node_modules/
+dist/
+dist-ssr/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+coverage/
+
+# ---- macOS ----
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Icon?
+
+# ---- Editors / IDEs ----
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# ---- Local data: never commit databases, logs, or scan output ----
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+/reports/
+/scan-output/
+
+# ---- Secrets & machine-specific configuration ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+config/local.toml
+config/*.local.toml
+
+# ---- Claude Code: personal (non-shared) settings ----
+.claude/settings.local.json
+CLAUDE.local.md
+
+# ---- Claude Code: runtime state (session id, pid) ----
+.claude/scheduled_tasks.lock
